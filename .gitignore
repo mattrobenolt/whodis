@@ -1,0 +1,7 @@
+.direnv/
+.envrc.local
+.zig-cache/
+zig-out/
+zig-pkg/
+result
+result-*

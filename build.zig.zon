@@ -1,0 +1,36 @@
+.{
+    .name = .whodis,
+    .version = "0.1.0",
+    .fingerprint = 0x5f0fd4974fd42333, // Changing this has security and trust implications.
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        // Flags, help, and value parsing. Its cursor hands the command one
+        // token at a time.
+        .cli = .{
+            .url = "https://baskingspot.dev/cli/v0.4.0.tar.gz",
+            .hash = "cli-0.4.0-nGM5m7AQAQCI1x9m-vfTPk0vwfkSxK2Es2NdViVU0wFS",
+        },
+        // Time values and buffered stdio.
+        .stdx = .{
+            .url = "https://baskingspot.dev/stdx/v0.9.0.tar.gz",
+            .hash = "stdx-0.9.0-CcWegtThFwARvox8LunoU1ss7b8GUI_gb_ci1qrwTxyJ",
+        },
+        // The test runner. Lazy: only this repo's `zig build test` uses it.
+        .testingx = .{
+            .url = "https://baskingspot.dev/testingx/v0.6.0.tar.gz",
+            .hash = "testingx-0.6.0-ib95-yaGAwC1_nvSTOk8ktbCgVfBtDAVTCjNKgXRxBeo",
+            .lazy = true,
+        },
+        .http = .{
+            .url = "git+https://github.com/baskingspot/http#25f04b7dec47caa796db80dfa14a2fa2efab1b50",
+            .hash = "http-0.8.2-bxrZzfZSGgCOlIgd7q2vb6KhVTEVZsDJxL--WvwdToqY",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "LICENSE",
+        "README.md",
+    },
+}
