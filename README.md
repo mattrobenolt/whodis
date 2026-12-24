@@ -128,7 +128,8 @@ The flake is the tool contract. `direnv allow` activates the shell with Zig
 - `just zon2nix` regenerates `build.zig.zon.nix` after a dependency change.
 
 The `http` dependency is pinned to a `baskingspot/http` revision because the
-current `http.tls` client is newer than the v0.8.2 tarball. `baskingspot/cli`,
+current `http.tls` client is newer than the v0.8.2 tarball. `zeit` v0.10.0
+handles RFC 3339 parsing and UTC date formatting. `baskingspot/cli`,
 `baskingspot/stdx`, and `baskingspot/testingx` use their release tarballs.
 
 ## License

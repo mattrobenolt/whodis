@@ -5,6 +5,10 @@ All notable changes to whodis are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- RDAP timestamp parsing and UTC date formatting now use `zeit` v0.10.0.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added

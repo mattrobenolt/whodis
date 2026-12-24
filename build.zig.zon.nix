@@ -88,6 +88,12 @@ let
       url = "https://baskingspot.dev/tls/v0.9.0.tar.gz";
       hash = "sha256-opxpL9XGQ0o6zLM6Fu4GZkugrD6q5oPLJwbuBmp/bRY=";
     };
+    "zeit-0.10.0-5I6bkxS-AgAaI3lI3RsXsWnPw7sMCqJKoFnSB8_QRAoo" = fetchZigGit {
+      name = "zeit";
+      url = "https://github.com/rockorager/zeit";
+      rev = "d9b0578d685b3dbb87447fff29fb360bbe002a03";
+      hash = "sha256-Yi8EqBA49ZArYyj2uAjkMkDp/dkq7Qs+lSF+z9czLAQ=";
+    };
   };
 
   # The packages whose own manifest declares a dependency by `.path`. Zig

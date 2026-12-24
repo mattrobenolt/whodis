@@ -11,11 +11,13 @@ pub fn build(b: *std.Build) void {
     const cli = b.dependency("cli", .{ .target = target, .optimize = optimize });
     const http = b.dependency("http", .{ .target = target, .optimize = optimize });
     const stdx = b.dependency("stdx", .{ .target = target, .optimize = optimize });
+    const zeit = b.dependency("zeit", .{ .target = target, .optimize = optimize });
 
     const imports: []const std.Build.Module.Import = &.{
         .{ .name = "cli", .module = cli.module("cli") },
         .{ .name = "http", .module = http.module("http") },
         .{ .name = "stdx", .module = stdx.module("stdx") },
+        .{ .name = "zeit", .module = zeit.module("zeit") },
     };
 
     const exe_mod = b.createModule(.{

@@ -25,6 +25,11 @@
             .url = "git+https://github.com/baskingspot/http#25f04b7dec47caa796db80dfa14a2fa2efab1b50",
             .hash = "http-0.8.2-bxrZzfZSGgCOlIgd7q2vb6KhVTEVZsDJxL--WvwdToqY",
         },
+        // RFC 3339 parsing and UTC calendar dates. Zero dependencies.
+        .zeit = .{
+            .url = "git+https://github.com/rockorager/zeit#v0.10.0",
+            .hash = "zeit-0.10.0-5I6bkxS-AgAaI3lI3RsXsWnPw7sMCqJKoFnSB8_QRAoo",
+        },
     },
     .paths = .{
         "build.zig",
