@@ -2,13 +2,10 @@
 
 A prettier whois, backed by RDAP over HTTP.
 
-`whodis` sends every query to [rdap.org](https://rdap.org). rdap.org redirects
-to the authoritative registry's RDAP service, which answers with structured
-JSON ([RFC 9083](https://www.rfc-editor.org/rfc/rfc9083)). `whodis` lays that
-record out for a terminal, prints the raw JSON on request, and accepts domains,
-IP addresses, AS numbers, and URLs.
-
-## Show me
+`whodis` sends the query to [rdap.org](https://rdap.org), which redirects to
+the registry's RDAP service. The registry answers with JSON (RFC 9083), so the
+display can do more than port 43 whois. It shows aligned fields, an expiry
+countdown, DNSSEC details, typed contacts, and a source URL.
 
 ```console
 $ whodis example.com
@@ -16,8 +13,8 @@ $ whodis example.com
 
   registrar    RESERVED-Internet Assigned Numbers Authority (IANA 376)
   registered   1995-08-14 (31 years ago)
-  expires      2027-08-13 (in 231 days)
-  updated      2026-08-14 (4 months ago)
+  expires      2027-08-13 (in 228 days)
+  updated      2026-08-14 (5 months ago)
   status       client delete prohibited
                client transfer prohibited
                client update prohibited
@@ -31,106 +28,89 @@ $ whodis example.com
   via https://rdap.verisign.com/com/v1/domain/example.com
 ```
 
-A color terminal gets dim labels, bold names, colored contact links, and an
-expiration date colored by urgency. The palette honors `NO_COLOR`,
-`CLICOLOR_FORCE`, and `TERM=dumb`, and `--color` overrides it.
-
-## Queries
-
-One invocation accepts any number of queries. `whodis` tells them apart from
-their shape:
-
-- Domain: `example.com`, `example.co.uk`, `xn--bcher-kva.example`. Case and a
-  trailing dot are folded.
-- IP address: `1.1.1.1`, `2001:4860:4860::8888`.
-- AS number: `AS13335`, `as13335`, or `13335`.
-- URL: `https://example.com/path?q=1`. The host becomes the domain query.
-
-Multiple queries run one after another. Pretty output separates them with a
-blank line, `--short` prints one line each, and `--json` prints one JSON
-document after another for `jq` or another streaming parser.
-
-## Output
-
-- Default: the pretty report shown above. The fields are aligned, events read
-  in a stable order, and each expiration carries the distance from today.
-- `--short`: one tab-separated line per query, with `key=value` fields:
-
-  ```console
-  $ whodis --short example.org
-  example.org	registrar=ICANN	expires=2027-08-30	nameservers=katelyn.ns.cloudflare.com,mitch.ns.cloudflare.com
-  ```
-
-- `--json`: the raw RDAP response body with chrome removed from the ends, ready
-  for `jq`. No field is added, dropped, or renamed.
-
-## Options
-
-```console
-whodis: a prettier whois, backed by RDAP over HTTP
-
-usage: whodis [options] <query>...
-
-  <query>  A domain name, IP address, AS number, or URL.
-
-options:
-  -j, --json             print the raw RDAP JSON response
-  -s, --short            print one tab-separated line per query
-      --server <url>     RDAP bootstrap base (default: https://rdap.org)
-  -t, --timeout <secs>   request timeout in seconds (default: 20)
-      --color <when>     colorize output: auto, always, never (default: auto)
-      --no-color         same as --color=never
-  -h, --help             show this help
-  -V, --version          show the version
-```
-
-The exit code is 0 when every query succeeded, 1 when a query failed, and 2
-for a usage error.
+Domains, IPv4 and IPv6 addresses, AS numbers (`AS13335` or `13335`), and URLs
+work. A URL is reduced to its host. Several queries run in one invocation. On
+a color terminal, labels are dim, contact links are colored, and an expiration
+changes color as the date gets close. `NO_COLOR`, `CLICOLOR_FORCE`, and
+`TERM=dumb` are honored.
 
 ## Install
 
 ```sh
-nix run github:mattrobenolt/whodis -- example.com
+brew install --cask mattrobenolt/stuff/whodis    # macOS
+nix profile add github:mattrobenolt/whodis       # macOS or Linux
 ```
 
-Or build it in the dev shell:
+Or build it with the dev shell's Zig 0.17 toolchain:
 
 ```sh
 direnv allow
-zig build
-./zig-out/bin/whodis example.com
+zig build -Doptimize=fast    # writes zig-out/bin/whodis
 ```
 
-`nix build .#whodis` builds the Nix package at `result/bin/whodis`.
+## Usage
+
+```console
+whodis example.com
+whodis 1.1.1.1 2001:4860:4860::8888
+whodis AS15169
+whodis https://example.com/foo?bar=1
+whodis --short google.com
+whodis --json example.com | jq .status
+```
+
+`--short` prints one tab-separated line per query:
+
+```console
+$ whodis --short example.org
+example.org	registrar=ICANN	expires=2027-08-30	nameservers=katelyn.ns.cloudflare.com,mitch.ns.cloudflare.com
+```
+
+`--json` prints the raw RDAP response body for another program. Every field
+stays as the registry sent it. The pretty and short views leave out RDAP
+notices; the JSON keeps them.
+
+| flag | description |
+| --- | --- |
+| `-j`, `--json` | print the raw RDAP JSON response |
+| `-s`, `--short` | print one tab-separated line per query |
+| `--server <url>` | RDAP bootstrap base (default `https://rdap.org`) |
+| `-t`, `--timeout <secs>` | request timeout in seconds (default 20) |
+| `--color <when>` | `auto`, `always`, or `never` (default `auto`) |
+| `--no-color` | same as `--color=never` |
+| `-h`, `--help` | show help |
+| `-V`, `--version` | show the version |
+
+Exit status is 0 when every query succeeds, 1 when a query fails, and 2 for a
+usage error.
 
 ## How it works
 
-- `rdap.org` answers plain `http://` requests with a redirect to HTTPS, so the
-  default base is `https://rdap.org`. The client follows rdap.org's redirect to
-  the registry, then the registry's own redirects.
-- The HTTP client is `baskingspot/http` with TLS from `baskingspot/tls`. It
-  uses the platform trust store and offers HTTP/2 with an HTTP/1.1 fallback.
-- A response body is capped at 8 MiB. A 429 response prints the server's
-  `Retry-After` value.
-- RDAP JSON maps to the model in `src/rdap.zig`. Unknown fields are ignored so
-  a newer registry profile still renders.
+`rdap.org` answers plain `http://` with a redirect to HTTPS, so the default
+base is `https://rdap.org`. The client follows rdap.org's redirect and any
+redirects from the registry. It is `baskingspot/http` with TLS from
+`baskingspot/tls`, using the platform trust store and HTTP/2 when the peer
+negotiates it.
+
+Response bodies are capped at 8 MiB. A 429 prints the server's `Retry-After`
+value when it sends one. Unknown RDAP fields are ignored, so a newer registry
+profile still renders.
 
 ## Development
 
-The flake is the tool contract. `direnv allow` activates the shell with Zig
-0.17, `ziglint`, `just`, and the lint tools. `just` lists the recipes:
+The flake provides Zig 0.17, `ziglint`, `just`, and the lint tools. `just`
+lists the recipes:
 
 - `just test` runs the unit tests, checks formatting and lint through `ziglint`,
   and compiles the binary.
-- `just check` runs `just test` and the repository lint: `nix fmt -- --ci`,
-  `oxfmt`, `actionlint`, `zizmor`, and `just --fmt --check`.
+- `just check` runs `just test` plus the repository lint.
 - `just package` builds `.#whodis`.
 - `just zon2nix` regenerates `build.zig.zon.nix` after a dependency change.
 
-The `http` dependency is pinned to a `baskingspot/http` revision because the
-current `http.tls` client is newer than the v0.8.2 tarball. `zeit` v0.10.0
-handles RFC 3339 parsing and UTC date formatting. `baskingspot/cli`,
-`baskingspot/stdx`, and `baskingspot/testingx` use their release tarballs.
+`zeit` v0.10.0 handles RFC 3339 parsing and UTC date formatting.
+`baskingspot/http` is pinned to a revision because the unified `http.tls`
+client is newer than the v0.8.2 tarball; the other baskingspot packages use
+their release tarballs.
 
 ## License
 

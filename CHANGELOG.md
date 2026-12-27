@@ -5,11 +5,7 @@ All notable changes to whodis are recorded here. The format follows
 
 ## [Unreleased]
 
-### Changed
-
-- RDAP timestamp parsing and UTC date formatting now use `zeit` v0.10.0.
-
-## [0.1.0] - 2026-12-24
+## [0.1.0] - 2026-12-27
 
 ### Added
 
@@ -18,3 +14,4 @@ All notable changes to whodis are recorded here. The format follows
   roles, and optional ANSI color.
 - `--short` tab-separated summary and `--json` raw RDAP output.
 - `--server`, `--timeout`, `--color`, and `--no-color` options.
+- RFC 3339 parsing and UTC date formatting through `zeit` v0.10.0.
