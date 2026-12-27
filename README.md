@@ -70,16 +70,16 @@ example.org	registrar=ICANN	expires=2027-08-30	nameservers=katelyn.ns.cloudflare
 stays as the registry sent it. The pretty and short views leave out RDAP
 notices; the JSON keeps them.
 
-| flag | description |
-| --- | --- |
-| `-j`, `--json` | print the raw RDAP JSON response |
-| `-s`, `--short` | print one tab-separated line per query |
-| `--server <url>` | RDAP bootstrap base (default `https://rdap.org`) |
-| `-t`, `--timeout <secs>` | request timeout in seconds (default 20) |
-| `--color <when>` | `auto`, `always`, or `never` (default `auto`) |
-| `--no-color` | same as `--color=never` |
-| `-h`, `--help` | show help |
-| `-V`, `--version` | show the version |
+| flag                     | description                                      |
+| ------------------------ | ------------------------------------------------ |
+| `-j`, `--json`           | print the raw RDAP JSON response                 |
+| `-s`, `--short`          | print one tab-separated line per query           |
+| `--server <url>`         | RDAP bootstrap base (default `https://rdap.org`) |
+| `-t`, `--timeout <secs>` | request timeout in seconds (default 20)          |
+| `--color <when>`         | `auto`, `always`, or `never` (default `auto`)    |
+| `--no-color`             | same as `--color=never`                          |
+| `-h`, `--help`           | show help                                        |
+| `-V`, `--version`        | show the version                                 |
 
 Exit status is 0 when every query succeeds, 1 when a query fails, and 2 for a
 usage error.
