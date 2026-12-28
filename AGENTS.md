@@ -29,10 +29,10 @@ the command interface: `just test`, `just lint`, `just check`, `just fmt`,
 - `src/vcard.zig`: jCard parsing for the entity fields the display uses.
 - `src/render.zig`: `writePretty` and `writeShort`. The renderer owns layout,
   alignment, relative dates, DNSSEC lines, contact aggregation, and CIDR
-  notation. It borrows the parsed object and writes to a caller-owned writer.
+  notation. It borrows the parsed object, styles through `stdx.term`, and
+  writes to a caller-owned writer.
 - `src/date.zig`: thin `zeit` calls for RFC 3339 parsing and UTC day
   formatting, plus relative distances and expiration urgency.
-- `src/color.zig`: the ANSI palette and the `NO_COLOR`/`CLICOLOR_FORCE` decision.
 - `src/stdio.zig`: the buffered process streams through `stdx.stdio`.
 
 ## Behavior rules
@@ -56,13 +56,12 @@ the command interface: `just test`, `just lint`, `just check`, `just fmt`,
 
 ## Dependencies
 
-`baskingspot/cli`, `baskingspot/stdx`, and `baskingspot/testingx` are pinned to
-release tarballs in `build.zig.zon`, and `zeit` is pinned to the v0.10.0 tag.
-`baskingspot/http` is pinned to a git revision because the unified `http.tls`
-client is newer than the released v0.8.2 tarball, whose TLS module has a
-different import name (`http_tls`) and older dependencies. Replace the git pin
-only together with the matching client setup and a regenerated
-`build.zig.zon.nix` (`just zon2nix`).
+`baskingspot/cli`, `baskingspot/stdx`, `baskingspot/testingx`, and
+`baskingspot/http` are pinned to release tarballs in `build.zig.zon`, and
+`zeit` is pinned to the v0.10.0 tag. `http` v0.9.0 carries TLS in the `http`
+module as `http.tls`; there is no separate `http_tls` import. `build.zig.zon.nix`
+is generated from `build.zig.zon` by `just zon2nix`; regenerate it after any
+dependency change.
 
 `zeit`'s ISO 8601 parser is lenient: `2025-02-29` rolls to March 1, and a
 missing zone is treated as UTC. That is acceptable for registry event dates.

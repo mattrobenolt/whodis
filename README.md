@@ -107,10 +107,9 @@ lists the recipes:
 - `just package` builds `.#whodis`.
 - `just zon2nix` regenerates `build.zig.zon.nix` after a dependency change.
 
-`zeit` v0.10.0 handles RFC 3339 parsing and UTC date formatting.
-`baskingspot/http` is pinned to a revision because the unified `http.tls`
-client is newer than the v0.8.2 tarball; the other baskingspot packages use
-their release tarballs.
+`zeit` v0.10.0 handles RFC 3339 parsing and UTC date formatting, and `stdx`
+v0.11.0 supplies stdio, time, and terminal styling. Every baskingspot package
+uses its release tarball.
 
 ## License
 

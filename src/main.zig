@@ -15,8 +15,8 @@ const build_options = @import("build_options");
 const cli = @import("cli");
 const http = @import("http");
 const stdx = @import("stdx");
+const Term = stdx.term;
 
-const Color = @import("color.zig");
 const Fetch = @import("fetch.zig");
 const Query = @import("Query.zig");
 const Rdap = @import("rdap.zig");
@@ -78,7 +78,7 @@ fn run(arena: Allocator, init: process.Init) error{OutOfMemory}!u8 {
         "whodis";
 
     var output: Output = .pretty;
-    var color: Color.Choice = .auto;
+    var color: Term.Choice = .auto;
     var server: []const u8 = default_server;
     var timeout_seconds: u32 = default_timeout_seconds;
     var json_flag = false;
@@ -103,7 +103,7 @@ fn run(arena: Allocator, init: process.Init) error{OutOfMemory}!u8 {
             } else if (opt.is("color", null)) {
                 const raw = args.takeValue(opt) orelse
                     return usageError(prog, "option '{f}' needs a value", .{opt});
-                color = Color.Choice.parse(raw) catch
+                color = Term.Choice.parse(raw) catch
                     return usageError(
                         prog,
                         "invalid color mode '{s}' (use auto, always, or never)",
@@ -158,16 +158,7 @@ fn run(arena: Allocator, init: process.Init) error{OutOfMemory}!u8 {
         try queries.append(arena, query);
     }
 
-    const tty = Io.File.stdout().isTty(io) catch false;
-    const palette: Color.Palette = .{
-        .enabled = Color.resolve(
-            color,
-            tty,
-            env.get("NO_COLOR"),
-            env.get("CLICOLOR_FORCE"),
-            env.get("TERM"),
-        ),
-    };
+    const palette: Term.Palette = .detect(color, io, .stdout(), env);
     const now_seconds: i64 = @intCast(stdx.time.Timestamp.now(.real).toSeconds());
 
     var client: Fetch.Client = undefined;
@@ -363,7 +354,6 @@ fn isDigits(text: []const u8) bool {
 }
 
 test {
-    _ = @import("color.zig");
     _ = @import("date.zig");
     _ = @import("Query.zig");
     _ = @import("rdap.zig");

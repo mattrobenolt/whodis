@@ -12,7 +12,9 @@ const mem = std.mem;
 const Allocator = std.mem.Allocator;
 const testing = std.testing;
 
-const Color = @import("color.zig");
+const stdx = @import("stdx");
+const Term = stdx.term;
+
 const Date = @import("date.zig");
 const Query = @import("Query.zig");
 const Rdap = @import("rdap.zig");
@@ -21,13 +23,13 @@ const Vcard = @import("vcard.zig");
 pub const Error = Allocator.Error || Writer.Error;
 
 pub const Options = struct {
-    palette: Color.Palette = .{},
+    palette: Term.Palette = .init,
     now_seconds: i64,
 };
 
 const Table = struct {
     w: *Writer,
-    palette: Color.Palette,
+    palette: Term.Palette,
     width: usize,
 
     fn start(self: Table, label: []const u8) Writer.Error!void {
@@ -383,7 +385,7 @@ fn hasPublicIds(public_ids: []const Rdap.PublicId) bool {
 
 fn writePublicIds(
     w: *Writer,
-    palette: Color.Palette,
+    palette: Term.Palette,
     public_ids: []const Rdap.PublicId,
 ) Writer.Error!void {
     try w.writeByte('(');
@@ -464,7 +466,7 @@ fn isExpiration(action: []const u8) bool {
         std.ascii.eqlIgnoreCase(action, "registrar expiration");
 }
 
-fn urgencyStyle(urgency: Date.Urgency) Color.Style {
+fn urgencyStyle(urgency: Date.Urgency) Term.Style {
     return switch (urgency) {
         .expired, .soon => .red,
         .approaching => .yellow,
@@ -472,7 +474,7 @@ fn urgencyStyle(urgency: Date.Urgency) Color.Style {
     };
 }
 
-fn statusStyle(status: []const u8) Color.Style {
+fn statusStyle(status: []const u8) Term.Style {
     if (std.ascii.eqlIgnoreCase(status, "active") or
         std.ascii.eqlIgnoreCase(status, "ok") or
         std.ascii.eqlIgnoreCase(status, "validated"))
