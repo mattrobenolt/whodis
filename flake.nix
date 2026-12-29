@@ -45,6 +45,7 @@
           checks.whodis = self.packages.${system}.whodis;
 
           devShells.default = pkgs.mkShell {
+            inputsFrom = [ baskingspot.devShells.${system}.shed ];
             packages = with pkgs; [
               toolchain.complete
               actionlint
